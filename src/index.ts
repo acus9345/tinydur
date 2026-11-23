@@ -78,7 +78,7 @@ const EXAMPLES = `Try something like "1h 30m", "90s" or "2 days".`;
 export function parse(input: string | number): number {
   if (typeof input === "number") {
     if (!Number.isFinite(input)) throw new DurationError(`Expected a finite number of milliseconds, got ${input}.`);
-    return input;
+    return input === 0 ? 0 : input;
   }
   if (typeof input !== "string") {
     throw new DurationError(`Expected a duration string like "1h 30m" or a number of milliseconds, got ${describe(input)}.`);
@@ -90,6 +90,7 @@ export function parse(input: string | number): number {
   if (text[0] === "-" || text[0] === "+") {
     if (text[0] === "-") sign = -1;
     text = text.slice(1).trimStart();
+    if (text === "") throw new DurationError(`Cannot parse ${quote(input)} as a duration: missing value after sign. ${EXAMPLES}`);
   }
 
   let total = 0;

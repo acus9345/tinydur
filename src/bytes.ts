@@ -65,10 +65,11 @@ export const UNAMBIGUOUS_BYTE_UNIT = /^(?:b|bytes?|[kmgtpe]i?b|(?:kilo|mega|giga
 export function parseBytes(input: string | number, options: ParseBytesOptions = {}): number {
   if (typeof input === "number") {
     if (!Number.isFinite(input)) throw new ByteSizeError(`Expected a finite number of bytes, got ${input}.`);
-    return Math.round(input);
+    const rounded = Math.round(input);
+    return rounded === 0 ? 0 : rounded;
   }
   if (typeof input !== "string") {
-    throw new ByteSizeError(`Expected a size string like "20MB" or a number of bytes, got ${input === null ? "null" : typeof input}.`);
+    throw new ByteSizeError(`Expected a size string like "20MB" or a number of bytes, got ${describe(input)}.`);
   }
   let text = input.trim().toLowerCase();
   if (text === "") throw new ByteSizeError(`Cannot parse an empty string as a size. ${EXAMPLES}`);
@@ -76,6 +77,7 @@ export function parseBytes(input: string | number, options: ParseBytesOptions = 
   if (text[0] === "-" || text[0] === "+") {
     if (text[0] === "-") sign = -1;
     text = text.slice(1).trimStart();
+    if (text === "") throw new ByteSizeError(`Cannot parse ${quote(input)} as a size: missing value after sign. ${EXAMPLES}`);
   }
 
   let total = 0;
@@ -95,7 +97,7 @@ export function parseBytes(input: string | number, options: ParseBytesOptions = 
     }
     const found = UNITS.get(unit);
     if (found === undefined) {
-      throw new ByteSizeError(`Unknown unit ${quote(unit)} in ${quote(input)}. Use B, kB, MB, GB, TB, PB, or KiB, MiB, GiB, TiB, PiB.`);
+      throw new ByteSizeError(`Unknown unit ${quote(unit)} in ${quote(input)}. Use B, kB, MB, GB, TB, PB, EB, or KiB, MiB, GiB, TiB, PiB, EiB.`);
     }
     const [power, binary] = found;
     const base = (binary ?? options.binary === true) ? 1024 : 1000;
@@ -113,14 +115,14 @@ export function parseBytes(input: string | number, options: ParseBytesOptions = 
  */
 export function formatBytes(bytes: number, options: FormatBytesOptions = {}): string {
   if (typeof bytes !== "number" || !Number.isFinite(bytes)) {
-    throw new ByteSizeError(`formatBytes() expects a finite number of bytes, got ${String(bytes)}. Use parseBytes() first if you have a string.`);
+    const got = typeof bytes === "number" ? String(bytes) : describe(bytes);
+    throw new ByteSizeError(`formatBytes() expects a finite number of bytes, got ${got}. Use parseBytes() first if you have a string.`);
   }
   const { binary = false, decimals = 2, long = false } = options;
   if (!Number.isInteger(decimals) || decimals < 0 || decimals > 20) {
     throw new ByteSizeError(`Option "decimals" must be a whole number from 0 to 20, got ${String(decimals)}.`);
   }
   const base = binary ? 1024 : 1000;
-  const sign = bytes < 0 ? "-" : "";
   let value = Math.abs(bytes);
   let power = 0;
   while (value >= base && power < PREFIXES.length - 1) {
@@ -133,6 +135,7 @@ export function formatBytes(bytes: number, options: FormatBytesOptions = {}): st
     power++;
     rounded = Number((rounded / base).toFixed(decimals));
   }
+  const sign = bytes < 0 && rounded > 0 ? "-" : "";
   const number = String(rounded);
   if (long) {
     const name = power === 0 ? "byte" : `${(binary ? LONG_BINARY : LONG_PREFIXES)[power]}byte`;
@@ -144,4 +147,10 @@ export function formatBytes(bytes: number, options: FormatBytesOptions = {}): st
 
 function quote(text: string): string {
   return JSON.stringify(text.length > 40 ? `${text.slice(0, 40)}...` : text);
+}
+
+function describe(value: unknown): string {
+  if (value === null) return "null";
+  if (Array.isArray(value)) return "an array";
+  return typeof value;
 }

@@ -13,6 +13,8 @@ test("cli: converts both ways", () => {
     [["1h", "30m"], "5400000"],
     [["2 days 4 hours"], "187200000"],
     [["-5m"], "-300000"],
+    [["--", "-5m"], "-300000"],
+    [["bytes", "-b", "--", "-2048"], "-2 KiB"],
     [["5400000"], "1h 30m"],
     [["5400000", "--long"], "1 hour 30 minutes"],
     [["90061001", "--units", "4"], "1d 1h 1m 1s"],
@@ -44,6 +46,9 @@ test("cli: user mistakes print a short message, not a stack trace", () => {
     [["1000", "--units"], /--units needs a whole number/],
     [["1000", "--units", "x"], /got "x"/],
     [["1000", "--units", "0"], /at least 1/],
+    [["1000", "--units", "9".repeat(30)], /--units needs a whole number/],
+    [["-"], /missing value after sign/],
+    [["bytes", "-"], /missing value after sign/],
   ];
   for (const [args, message] of cases) {
     const result = run(...args);

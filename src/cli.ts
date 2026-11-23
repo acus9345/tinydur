@@ -42,6 +42,10 @@ function main(argv: string[]): void {
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
+    if (arg === "--") {
+      values.push(...argv.slice(i + 1));
+      break;
+    }
     if (arg === "-h" || arg === "--help") {
       process.stdout.write(HELP);
       return;
@@ -57,10 +61,11 @@ function main(argv: string[]): void {
       binary = true;
     } else if (arg === "-u" || arg === "--units" || arg.startsWith("--units=")) {
       const raw = arg.startsWith("--units=") ? arg.slice("--units=".length) : argv[++i];
-      if (raw === undefined || !/^\d+$/.test(raw) || Number(raw) < 1) {
+      const parsed = raw === undefined ? NaN : Number(raw);
+      if (raw === undefined || !/^\d+$/.test(raw) || !Number.isSafeInteger(parsed) || parsed < 1) {
         throw new UsageError(`--units needs a whole number of at least 1, e.g. "--units 3"${raw === undefined ? "" : `, got "${raw}"`}.`);
       }
-      units = Number(raw);
+      units = parsed;
     } else if (/^--?[a-z]/i.test(arg)) {
       throw new UsageError(`Unknown option "${arg}".`);
     } else {

@@ -27,6 +27,9 @@ test("parseBytes: common inputs", () => {
   };
   for (const [input, expected] of Object.entries(cases)) assert.equal(parseBytes(input), expected, input);
   assert.equal(parseBytes(1234.4), 1234);
+  assert.ok(Object.is(parseBytes(-0), 0));
+  assert.ok(Object.is(parseBytes(-0.4), 0));
+  assert.ok(Object.is(parseBytes("-0B"), 0));
 });
 
 test("parseBytes: binary option makes KB/MB powers of 1024", () => {
@@ -39,11 +42,15 @@ test("parseBytes: binary option makes KB/MB powers of 1024", () => {
 test("parseBytes: bad input throws a helpful ByteSizeError", () => {
   const cases = [
     ["", /empty string/],
+    ["-", /missing value after sign/],
+    ["+", /missing value after sign/],
+    [" - ", /missing value after sign/],
     ["20 parsecs", /Unknown unit "parsecs".*Use B, kB, MB/],
     ["1GB 512", /Missing unit after 512/],
     ["abc", /unexpected "abc"/],
     [NaN, /finite number/],
     [null, /got null/],
+    [["20MB"], /got an array/],
   ];
   for (const [input, message] of cases) {
     assert.throws(() => parseBytes(input), (error) => error instanceof ByteSizeError && message.test(error.message), String(input));
@@ -61,10 +68,12 @@ test("formatBytes: decimal, binary, long and rounding", () => {
   assert.equal(formatBytes(1_234_567, { decimals: 0 }), "1 MB");
   assert.equal(formatBytes(999_999), "1 MB", "rounding carries into the next unit");
   assert.equal(formatBytes(-2048, { binary: true }), "-2 KiB");
+  assert.equal(formatBytes(-0.4), "0 B");
+  assert.equal(formatBytes(-0.4, { long: true }), "0 bytes");
   assert.equal(formatBytes(1_500_000, { long: true }), "1.5 megabytes");
   assert.equal(formatBytes(1, { long: true }), "1 byte");
   assert.equal(formatBytes(1024 ** 3, { binary: true, long: true }), "1 gibibyte");
-  assert.throws(() => formatBytes("5"), ByteSizeError);
+  assert.throws(() => formatBytes("5"), (error) => error instanceof ByteSizeError && /got string.*Use parseBytes\(\)/.test(error.message));
   assert.throws(() => formatBytes(5, { decimals: -1 }), /decimals/);
 });
 

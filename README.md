@@ -106,7 +106,7 @@ Bad input throws a `ByteSizeError` that explains the fix, just like `DurationErr
 
 ### `DurationError`
 
-Both functions throw a `DurationError` (a subclass of `Error`) for bad input. Its message says what was wrong and how to fix it:
+`parse` and `format` throw a `DurationError` (a subclass of `Error`) for bad input. Its message says what was wrong and how to fix it:
 
 ```js
 import { parse, DurationError } from "@acus9345/tinydur";

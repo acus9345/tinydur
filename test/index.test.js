@@ -27,6 +27,7 @@ test("parse: common inputs", () => {
 
 test("parse: numbers pass through, zero is never -0", () => {
   assert.equal(parse(250), 250);
+  assert.ok(Object.is(parse(-0), 0));
   assert.ok(Object.is(parse("-0s"), 0));
 });
 
@@ -34,6 +35,9 @@ test("parse: bad input throws a helpful DurationError", () => {
   const cases = [
     ["", /empty string/],
     ["   ", /empty string/],
+    ["-", /missing value after sign/],
+    ["+", /missing value after sign/],
+    [" - ", /missing value after sign/],
     ["abc", /Cannot parse "abc".*Try something like/],
     ["5 parsecs", /Unknown unit "parsecs".*Use one of/],
     ["1h 30", /Missing unit after 30/],
