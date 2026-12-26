@@ -30,6 +30,12 @@ test("parse: numbers pass through, zero is never -0", () => {
   assert.ok(Object.is(parse("-0s"), 0));
 });
 
+test("parse: large whole numbers stay exact", () => {
+  assert.equal(parse("7712074849185643ms"), 7_712_074_849_185_643);
+  assert.equal(parse("-7712074849185643"), -7_712_074_849_185_643);
+  assert.equal(parse("9007199254740.5ms"), 9_007_199_254_740.5);
+});
+
 test("parse: bad input throws a helpful DurationError", () => {
   const cases = [
     ["", /empty string/],

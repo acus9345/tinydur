@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- `parse()` keeps whole milliseconds above about 9 trillion (285 years) exact. `parse("7712074849185643ms")` was off by 1.
+- `formatBytes(-0.4)` gives `"0 B"`, not `"-0 B"`.
+
 ## [0.2.0] - 2026-10-18
 
 ### Added

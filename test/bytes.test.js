@@ -68,6 +68,11 @@ test("formatBytes: decimal, binary, long and rounding", () => {
   assert.throws(() => formatBytes(5, { decimals: -1 }), /decimals/);
 });
 
+test("formatBytes: a value that rounds to zero has no sign", () => {
+  assert.equal(formatBytes(-0.4), "0 B");
+  assert.equal(formatBytes(-0.6), "-1 B");
+});
+
 test("parseBytes and formatBytes round-trip", () => {
   for (const n of [0, 1, 999, 1000, 20_000_000, 1_500_000_000]) assert.equal(parseBytes(formatBytes(n)), n);
   for (const n of [1024, 1536, 1024 ** 3]) assert.equal(parseBytes(formatBytes(n, { binary: true })), n);

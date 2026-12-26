@@ -119,7 +119,9 @@ export function parse(input: string | number): number {
     }
   }
 
-  total = Math.round(total * 1000) / 1000; // drop float noise such as 1.1 * 1000 = 1100.0000000000002
+  // Drop float noise such as 1.1 * 1000 = 1100.0000000000002. Past the safe integers this would add noise instead.
+  const micros = total * 1000;
+  if (micros <= Number.MAX_SAFE_INTEGER) total = Math.round(micros) / 1000;
   if (!Number.isFinite(total)) throw new DurationError(`${quote(input)} is too large to represent in milliseconds.`);
   return total === 0 ? 0 : sign * total;
 }

@@ -120,7 +120,6 @@ export function formatBytes(bytes: number, options: FormatBytesOptions = {}): st
     throw new ByteSizeError(`Option "decimals" must be a whole number from 0 to 20, got ${String(decimals)}.`);
   }
   const base = binary ? 1024 : 1000;
-  const sign = bytes < 0 ? "-" : "";
   let value = Math.abs(bytes);
   let power = 0;
   while (value >= base && power < PREFIXES.length - 1) {
@@ -133,6 +132,7 @@ export function formatBytes(bytes: number, options: FormatBytesOptions = {}): st
     power++;
     rounded = Number((rounded / base).toFixed(decimals));
   }
+  const sign = bytes < 0 && rounded > 0 ? "-" : "";
   const number = String(rounded);
   if (long) {
     const name = power === 0 ? "byte" : `${(binary ? LONG_BINARY : LONG_PREFIXES)[power]}byte`;
