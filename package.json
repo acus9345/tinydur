@@ -1,6 +1,6 @@
 {
   "name": "@acus9345/tinydur",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Tiny, zero-dependency duration and byte-size parser and formatter (\"1h 30m\" <-> milliseconds, \"20MB\" <-> bytes) with a CLI. A small replacement for ms, parse-duration, humanize-duration, bytes and pretty-bytes.",
   "keywords": [
     "duration",
